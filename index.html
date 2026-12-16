@@ -40,7 +40,7 @@ button:focus-visible, select:focus-visible, .file:focus-within, input:focus-visi
 .sheet { width:80mm; height:150mm; padding:var(--m); background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
 .sheet img { display:block; max-width:100%; max-height:100%; }
 .sheet.fill img { width:100%; height:100%; object-fit:contain; }
-.bw .sheet img { filter:grayscale(1) contrast(1.35); }
+.bw .sheet img { filter:grayscale(1) contrast(1.9); }
 .guide .sheet::after { content:""; position:absolute; inset:var(--m); border:1px dashed #9ab; pointer-events:none; }
 .copy { display:none; }
 .help { margin:0 24px 30px; padding:14px 18px; background:#fff; border-radius:10px; max-width:760px; }
@@ -93,12 +93,13 @@ button:focus-visible, select:focus-visible, .file:focus-within, input:focus-visi
 <div class="help">
   <h2>Na primeira impressão no Edge</h2>
   <ul>
-    <li>Impressora: a Bematech</li>
-    <li>Tamanho do papel: 80 × 150 mm (se aparecer a opção)</li>
+    <li>Impressora: a térmica do caixa (ex.: ELGIN i9)</li>
+    <li>Mais definições → Tamanho do papel: <strong>Brinde 80x150</strong> (não usar 80 × 420, que gasta papel em branco)</li>
     <li>Margens: Nenhuma</li>
-    <li>Escala: 100% (não usar "Ajustar à página")</li>
-    <li>Cabeçalhos e rodapés: desligados</li>
+    <li>Escala: Padrão ou 100% (não usar "Ajustar à página")</li>
+    <li>Cabeçalhos e rodapés: <strong>desmarcado</strong></li>
   </ul>
+  <p>Se o tamanho "Brinde 80x150" não existir: Iniciar → Impressoras e scanners → Propriedades do servidor de impressão → aba Formulários → Criar um novo formulário, Métrico, largura 8,00 cm, altura 15,00 cm, margens 0 → Salvar formulário.</p>
   <p>Se o brinde sair cortado nas laterais, aumente a margem de segurança. A linha tracejada mostra a área que vai ser impressa e não aparece no papel.</p>
 </div>
 
