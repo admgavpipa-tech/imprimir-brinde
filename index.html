@@ -6,44 +6,55 @@
 <title>Imprimir brinde</title>
 <style>
 @page { size: 80mm 150mm; margin: 0; }
-:root { color-scheme: light; --ink:#14161a; --accent:#d62f4b; --bg:#f3f1ee; }
+:root { color-scheme: light; --ink:#14161a; --accent:#d62f4b; --bg:#f3f1ee; --m:3mm; }
 * { box-sizing: border-box; }
 body { margin:0; font:16px/1.5 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
 header { background:var(--accent); color:#fff; padding:18px 24px; display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; justify-content:space-between; }
 h1 { margin:0; font-size:28px; line-height:1.1; }
 header p { margin:4px 0 0; opacity:.9; }
 .actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-button, .file { font:inherit; border:0; border-radius:8px; padding:10px 16px; min-height:44px; cursor:pointer; background:#fff; color:var(--ink); }
+button, .file, select { font:inherit; border:0; border-radius:8px; padding:10px 16px; min-height:44px; cursor:pointer; background:#fff; color:var(--ink); }
+select { border:1px solid #bbb; padding:6px 10px; min-height:40px; }
 button.big { font-size:18px; font-weight:700; padding:12px 22px; }
 button:disabled { opacity:.5; cursor:not-allowed; }
-button:focus-visible, .file:focus-within { outline:3px solid #000; outline-offset:2px; }
+button:focus-visible, select:focus-visible, .file:focus-within, input:focus-visible { outline:3px solid #000; outline-offset:2px; }
 .file input { display:none; }
-.opts { padding:12px 24px; display:flex; flex-wrap:wrap; gap:8px 24px; background:#fff; border-bottom:1px solid #ddd; }
+.opts { padding:12px 24px; display:flex; flex-wrap:wrap; gap:10px 28px; align-items:center; background:#fff; border-bottom:1px solid #ddd; }
 .opts label { display:flex; gap:8px; align-items:center; }
-.opts input { width:20px; height:20px; }
+.opts input[type=checkbox] { width:20px; height:20px; }
 #drop { margin:20px 24px; border:3px dashed #b8b2aa; border-radius:12px; padding:28px; text-align:center; color:#555; }
 #drop.over { border-color:var(--accent); background:#fff; }
 #drop strong { color:var(--ink); font-size:20px; display:block; }
+#msg { margin:0 24px 12px; padding:12px 16px; border-radius:10px; background:#fff3c4; display:none; flex-wrap:wrap; gap:10px; align-items:center; }
+#msg.on { display:flex; }
+#msg button { background:var(--ink); color:#fff; min-height:40px; padding:8px 14px; }
+#msg button.no { background:#fff; color:var(--ink); border:1px solid #bbb; }
 #count { padding:0 24px; font-weight:600; }
 #sheets { display:flex; flex-wrap:wrap; gap:28px; padding:16px 24px 40px; }
-.item { display:flex; flex-direction:column; gap:8px; align-items:center; }
-.item .bar { display:flex; gap:6px; align-items:center; }
-.item .bar button { background:#fff; border:1px solid #ccc; padding:6px 12px; min-height:40px; }
-.item .bar .del { color:var(--accent); }
-.sheet { width:80mm; height:150mm; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.item { display:flex; flex-direction:column; gap:8px; align-items:center; max-width:80mm; }
+.bar { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; align-items:center; }
+.bar button { background:#fff; border:1px solid #ccc; padding:6px 12px; min-height:40px; }
+.bar .del { color:var(--accent); }
+.bar label { display:flex; gap:6px; align-items:center; font-size:15px; }
+.bar input { width:56px; font:inherit; padding:6px; min-height:40px; border:1px solid #ccc; border-radius:8px; }
+.sheet { width:80mm; height:150mm; padding:var(--m); background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
 .sheet img { display:block; max-width:100%; max-height:100%; }
 .sheet.fill img { width:100%; height:100%; object-fit:contain; }
+.bw .sheet img { filter:grayscale(1) contrast(1.35); }
+.guide .sheet::after { content:""; position:absolute; inset:var(--m); border:1px dashed #9ab; pointer-events:none; }
+.copy { display:none; }
 .help { margin:0 24px 30px; padding:14px 18px; background:#fff; border-radius:10px; max-width:760px; }
 .help h2 { margin:0 0 6px; font-size:18px; }
 .help ul { margin:0; padding-left:20px; }
 
 @media print {
   html, body { background:#fff; margin:0; padding:0; }
-  header, .opts, #drop, #count, .help, .bar { display:none !important; }
+  header, .opts, #drop, #msg, #count, .help, .bar { display:none !important; }
   #sheets { display:block; padding:0; margin:0; }
-  .item { display:block; }
+  .item, .copy { display:block; max-width:none; }
   .sheet { box-shadow:none; break-after:page; page-break-after:always; }
-  .item:last-child .sheet { break-after:auto; page-break-after:auto; }
+  .guide .sheet::after { display:none; }
+  #sheets > :last-child .sheet:last-child { break-after:auto; page-break-after:auto; }
 }
 </style>
 </head>
@@ -61,11 +72,21 @@ button:focus-visible, .file:focus-within { outline:3px solid #000; outline-offse
 </header>
 
 <div class="opts">
-  <label><input id="trim" type="checkbox" checked> Cortar bordas brancas</label>
-  <label><input id="fill" type="checkbox" checked> Ocupar a largura toda</label>
+  <label><input id="trim" type="checkbox" checked> Cortar bordas em volta</label>
+  <label><input id="fill" type="checkbox" checked> Aumentar até caber</label>
+  <label><input id="bw" type="checkbox" checked> Preto e branco reforçado</label>
+  <label>Margem de segurança
+    <select id="margin">
+      <option value="0">Nenhuma</option>
+      <option value="2">2 mm</option>
+      <option value="4" selected>4 mm</option>
+      <option value="6">6 mm</option>
+    </select>
+  </label>
 </div>
 
 <div id="drop"><strong>Aperte Ctrl+V para colar o print</strong>ou arraste a imagem para cá</div>
+<div id="msg"><span id="msgText"></span></div>
 <div id="count"></div>
 <div id="sheets"></div>
 
@@ -73,30 +94,49 @@ button:focus-visible, .file:focus-within { outline:3px solid #000; outline-offse
   <h2>Na primeira impressão no Edge</h2>
   <ul>
     <li>Impressora: a Bematech</li>
-    <li>Tamanho do papel: 80 × 150 mm</li>
+    <li>Tamanho do papel: 80 × 150 mm (se aparecer a opção)</li>
     <li>Margens: Nenhuma</li>
     <li>Escala: 100% (não usar "Ajustar à página")</li>
     <li>Cabeçalhos e rodapés: desligados</li>
   </ul>
+  <p>Se o brinde sair cortado nas laterais, aumente a margem de segurança. A linha tracejada mostra a área que vai ser impressa e não aparece no papel.</p>
 </div>
 
 <script>
 {
-  const list = []; // {orig, trimmed}
+  const list = []; // {orig, trimmed, rot, copies, cache}
   const $ = id => document.getElementById(id);
   const sheets = $('sheets');
+  const opts = ['trim', 'fill', 'bw', 'margin'];
+
+  // lembrar as opções neste computador
+  try {
+    const saved = JSON.parse(localStorage.getItem('brinde-opts') || '{}');
+    for (const k of opts) if (k in saved) { const el = $(k); el.type === 'checkbox' ? el.checked = saved[k] : el.value = saved[k]; }
+  } catch (e) {}
+  function saveOpts() {
+    try { const o = {}; for (const k of opts) { const el = $(k); o[k] = el.type === 'checkbox' ? el.checked : el.value; } localStorage.setItem('brinde-opts', JSON.stringify(o)); } catch (e) {}
+  }
 
   function load(src) {
     return new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
   }
 
-  function trimWhite(img) {
+  // corta a moldura em volta do brinde: branco, ou a cor de fundo do canto (ex.: cinza do print)
+  function trimBorder(img) {
     const c = document.createElement('canvas');
     c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const g = c.getContext('2d');
+    const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(img, 0, 0);
     const { data, width: w, height: h } = g.getImageData(0, 0, c.width, c.height);
-    const blank = (x, y) => { const p = (y * w + x) * 4; return data[p+3] < 20 || (data[p] > 235 && data[p+1] > 235 && data[p+2] > 235); };
+    const bg = [data[0], data[1], data[2]];
+    const blank = (x, y) => {
+      const p = (y * w + x) * 4;
+      if (data[p+3] < 20) return true;
+      const r = data[p], gg = data[p+1], b = data[p+2];
+      if (r > 235 && gg > 235 && b > 235) return true;
+      return Math.abs(r - bg[0]) < 14 && Math.abs(gg - bg[1]) < 14 && Math.abs(b - bg[2]) < 14;
+    };
     let top = 0, bot = h - 1, left = 0, right = w - 1;
     const rowBlank = y => { for (let x = 0; x < w; x++) if (!blank(x, y)) return false; return true; };
     const colBlank = x => { for (let y = top; y <= bot; y++) if (!blank(x, y)) return false; return true; };
@@ -104,6 +144,7 @@ button:focus-visible, .file:focus-within { outline:3px solid #000; outline-offse
     while (bot > top && rowBlank(bot)) bot--;
     while (left < right && colBlank(left)) left++;
     while (right > left && colBlank(right)) right--;
+    if (bot - top < 10 || right - left < 10) return img.src; // imagem quase vazia: não corta
     if (top === 0 && left === 0 && bot === h - 1 && right === w - 1) return img.src;
     const o = document.createElement('canvas');
     o.width = right - left + 1; o.height = bot - top + 1;
@@ -111,55 +152,139 @@ button:focus-visible, .file:focus-within { outline:3px solid #000; outline-offse
     return o.toDataURL('image/png');
   }
 
+  async function rotated(src, rot) {
+    if (!rot) return src;
+    const img = await load(src);
+    const c = document.createElement('canvas');
+    const side = rot % 180 !== 0;
+    c.width = side ? img.naturalHeight : img.naturalWidth;
+    c.height = side ? img.naturalWidth : img.naturalHeight;
+    const g = c.getContext('2d');
+    g.translate(c.width / 2, c.height / 2);
+    g.rotate(rot * Math.PI / 180);
+    g.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+    return c.toDataURL('image/png');
+  }
+
+  async function srcOf(it) {
+    const trim = $('trim').checked;
+    const key = (trim ? 't' : 'o') + it.rot;
+    if (!it.cache[key]) it.cache[key] = await rotated(trim ? it.trimmed : it.orig, it.rot);
+    return it.cache[key];
+  }
+
   async function add(file) {
     if (!file || !file.type.startsWith('image/')) return;
     const orig = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(file); });
     let trimmed = orig;
-    try { trimmed = trimWhite(await load(orig)); } catch (e) {}
-    list.push({ orig, trimmed });
+    try { trimmed = trimBorder(await load(orig)); } catch (e) { return note('Não consegui abrir essa imagem. Tente tirar o print de novo.'); }
+    list.push({ orig, trimmed, rot: 0, copies: 1, cache: {} });
+    hideMsg();
     render();
   }
 
-  function render() {
-    const trim = $('trim').checked, fill = $('fill').checked;
+  function note(text, actions) {
+    const m = $('msg');
+    m.innerHTML = '';
+    const s = document.createElement('span'); s.textContent = text; m.appendChild(s);
+    for (const [label, fn, cls] of actions || []) {
+      const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls;
+      b.addEventListener('click', () => { hideMsg(); fn && fn(); });
+      m.appendChild(b);
+    }
+    m.classList.add('on');
+  }
+  function hideMsg() { $('msg').classList.remove('on'); }
+
+  let renderId = 0;
+  async function render() {
+    const id = ++renderId;
+    document.documentElement.style.setProperty('--m', $('margin').value + 'mm');
+    document.body.classList.toggle('bw', $('bw').checked);
+    document.body.classList.toggle('guide', $('margin').value !== '0');
+    const fill = $('fill').checked;
+    const srcs = await Promise.all(list.map(srcOf));
+    if (id !== renderId) return;
     sheets.innerHTML = '';
+    let total = 0;
     list.forEach((it, i) => {
       const box = document.createElement('div');
       box.className = 'item';
       box.innerHTML =
-        '<div class="bar"><button data-a="l" title="Mover para trás">◀</button>' +
-        '<span>Brinde ' + (i + 1) + '</span>' +
-        '<button data-a="r" title="Mover para frente">▶</button>' +
-        '<button data-a="x" class="del">Remover</button></div>' +
-        '<div class="sheet' + (fill ? ' fill' : '') + '"><img alt="Brinde ' + (i + 1) + '"></div>';
-      box.querySelector('img').src = trim ? it.trimmed : it.orig;
+        '<div class="bar"><button data-a="l" title="Mover para trás" aria-label="Mover para trás">◀</button>' +
+        '<strong>Brinde ' + (i + 1) + '</strong>' +
+        '<button data-a="r" title="Mover para frente" aria-label="Mover para frente">▶</button>' +
+        '<button data-a="g" title="Girar 90°">Girar ↻</button>' +
+        '<label>Cópias <input type="number" min="1" max="20" value="' + it.copies + '"></label>' +
+        '<button data-a="x" class="del">Remover</button></div>';
       box.querySelector('[data-a="l"]').disabled = i === 0;
       box.querySelector('[data-a="r"]').disabled = i === list.length - 1;
+      for (let c = 0; c < it.copies; c++) {
+        const sh = document.createElement('div');
+        sh.className = 'sheet' + (fill ? ' fill' : '') + (c ? ' copy' : '');
+        const img = document.createElement('img');
+        img.alt = 'Brinde ' + (i + 1);
+        img.src = srcs[i];
+        sh.appendChild(img);
+        box.appendChild(sh);
+      }
+      total += it.copies;
       box.querySelector('.bar').addEventListener('click', e => {
         const a = e.target.dataset && e.target.dataset.a; if (!a) return;
-        if (a === 'x') list.splice(i, 1);
+        if (a === 'x') {
+          const [gone] = list.splice(i, 1);
+          note('Brinde ' + (i + 1) + ' removido.', [['Desfazer', () => { list.splice(i, 0, gone); render(); }, 'no']]);
+        }
         if (a === 'l' && i > 0) [list[i-1], list[i]] = [list[i], list[i-1]];
         if (a === 'r' && i < list.length - 1) [list[i+1], list[i]] = [list[i], list[i+1]];
+        if (a === 'g') it.rot = (it.rot + 90) % 360;
+        render();
+      });
+      box.querySelector('input').addEventListener('change', e => {
+        it.copies = Math.max(1, Math.min(20, parseInt(e.target.value, 10) || 1));
         render();
       });
       sheets.appendChild(box);
     });
     $('print').disabled = list.length === 0;
-    $('count').textContent = list.length ? list.length + (list.length === 1 ? ' brinde — 1 folha' : ' brindes — ' + list.length + ' folhas') : '';
+    $('count').textContent = list.length
+      ? list.length + (list.length === 1 ? ' brinde' : ' brindes') + ' — ' + total + (total === 1 ? ' folha' : ' folhas')
+      : '';
   }
 
+  function doPrint() {
+    if (!list.length) return note('Cole um print antes de imprimir.');
+    window.print();
+  }
+
+  window.addEventListener('afterprint', () => {
+    if (list.length) note('Imprimiu tudo certo?', [['Sim, limpar para o próximo', () => { list.length = 0; render(); }], ['Manter', null, 'no']]);
+  });
+
   document.addEventListener('paste', e => {
-    for (const item of (e.clipboardData || {}).items || []) if (item.kind === 'file') add(item.getAsFile());
+    const files = [];
+    for (const item of (e.clipboardData || {}).items || []) if (item.kind === 'file' && item.type.startsWith('image/')) files.push(item.getAsFile());
+    if (!files.length) return note('Não tem imagem copiada. Tire o print (Windows + Shift + S) e aperte Ctrl+V aqui.');
+    e.preventDefault();
+    files.forEach(add);
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && !list.length) { e.preventDefault(); doPrint(); }
   });
   const drop = $('drop');
   ['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
   document.addEventListener('drop', e => { for (const f of e.dataTransfer.files) add(f); });
   $('pick').addEventListener('change', e => { for (const f of e.target.files) add(f); e.target.value = ''; });
-  $('trim').addEventListener('change', render);
-  $('fill').addEventListener('change', render);
-  $('clear').addEventListener('click', () => { list.length = 0; render(); });
-  $('print').addEventListener('click', () => window.print());
+  for (const k of opts) $(k).addEventListener('change', () => { saveOpts(); render(); });
+  $('clear').addEventListener('click', () => {
+    if (!list.length) return;
+    const old = list.splice(0);
+    render();
+    note('Brindes apagados.', [['Desfazer', () => { list.push(...old); render(); }, 'no']]);
+  });
+  $('print').addEventListener('click', doPrint);
+  render();
 }
 </script>
 </body>
